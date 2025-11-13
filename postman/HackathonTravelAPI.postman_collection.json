@@ -1,0 +1,214 @@
+{
+  "info": {
+    "name": "Hackathon Travel API",
+    "description": "Postman collection for testing the Hackathon Travel API (Firebase-backed).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000", "type": "string" },
+    { "key": "sessionId", "value": "usr_12345_session", "type": "string" },
+    { "key": "user_id", "value": "HpAaEIc5FSfnTBfgpM0sxgxwuPl1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('has ok status', function () { pm.expect(pm.response.json().status).to.eql('ok'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"user_003\",\n  \"name\": \"Alice Example\",\n  \"email\": \"alice@example.com\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] }
+          },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
+            "pm.test('has id and email', function () { var j=pm.response.json(); pm.expect(j.id).to.exist; pm.expect(j.email).to.exist; });"
+          ] } } ]
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('is array', function () { pm.expect(Array.isArray(pm.response.json())).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{user_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{user_id}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200 or 404', function () { pm.expect([200,404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Past Location by User",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/users/{{user_id}}/past-location", "host": ["{{baseUrl}}"], "path": ["users", "{{user_id}}", "past-location"] }
+          },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('is array', function () { pm.expect(Array.isArray(pm.response.json())).to.be.true; });"
+          ] } } ]
+        },
+        {
+          "name": "Get Past Activity by User",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/users/{{user_id}}/past-activity", "host": ["{{baseUrl}}"], "path": ["users", "{{user_id}}", "past-activity"] }
+          },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('is array', function () { pm.expect(Array.isArray(pm.response.json())).to.be.true; });"
+          ] } } ]
+        }
+      ]
+    },
+    {
+      "name": "Travel Requests",
+      "item": [
+        {
+          "name": "Create Travel Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destination\": \"Ella\",\n  \"travelDates\": {\"from\": \"2025-12-20\", \"to\": \"2025-12-25\"},\n  \"interests\": [\"hiking\", \"tea culture\", \"local cuisine\"],\n  \"budgetRange\": {\"min\": 50, \"max\": 200},\n  \"groupSize\": 2,\n  \"languagePreference\": \"English\",\n  \"locationCoordinates\": {\"lat\": 6.8667, \"lon\": 81.0460},\n  \"authToken\": \"REDACTED\",\n  \"sessionId\": \"{{sessionId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/travel-requests",
+              "host": ["{{baseUrl}}"],
+              "path": ["travel-requests"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('has id', function () { pm.expect(pm.response.json().id).to.exist; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List by Session",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/travel-requests/{{sessionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["travel-requests", "{{sessionId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('is array', function () { pm.expect(Array.isArray(pm.response.json())).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Past Data",
+      "item": [
+        {
+          "name": "Create Past Location",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"user_id\": \"user_001\",\n  \"location\": \"Kandy\",\n  \"duration\": \"3 days\"\n}" },
+            "url": { "raw": "{{baseUrl}}/past-location", "host": ["{{baseUrl}}"], "path": ["past-location"] }
+          },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
+            "pm.test('has id', function () { pm.expect(pm.response.json().id).to.exist; });"
+          ] } } ]
+        },
+        {
+          "name": "Create Past Activity",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"user_id\": \"user_001\",\n  \"activity\": \"Swimming\",\n  \"duration\": \"2 hours\"\n}" },
+            "url": { "raw": "{{baseUrl}}/past-activity", "host": ["{{baseUrl}}"], "path": ["past-activity"] }
+          },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
+            "pm.test('has id', function () { pm.expect(pm.response.json().id).to.exist; });"
+          ] } } ]
+        }
+      ]
+    }
+  ]
+}

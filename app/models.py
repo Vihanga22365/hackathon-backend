@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import List
+from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -85,3 +85,45 @@ class TravelRequestResponse(BaseModel):
     id: str
     sessionId: str
     savedAt: datetime
+
+
+# ------------------------------------------------------------------------------
+# Additional models for Users, Past Location, and Past Activity
+# ------------------------------------------------------------------------------
+
+class UserCreate(BaseModel):
+    id: Optional[str] = None
+    name: str
+    email: str
+
+
+class UserResponse(BaseModel):
+    id: str
+    name: str
+    email: str
+
+
+class PastLocationCreate(BaseModel):
+    user_id: str
+    location: str
+    duration: str
+
+
+class PastLocationResponse(BaseModel):
+    id: str
+    user_id: str
+    location: str
+    duration: str
+
+
+class PastActivityCreate(BaseModel):
+    user_id: str
+    activity: str
+    duration: str
+
+
+class PastActivityResponse(BaseModel):
+    id: str
+    user_id: str
+    activity: str
+    duration: str

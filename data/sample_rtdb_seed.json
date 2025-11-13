@@ -1,0 +1,36 @@
+{
+  "users": {
+    "user_001": {
+      "name": "John Doe",
+      "email": "john@example.com"
+    },
+    "user_002": {
+      "name": "Jane Smith",
+      "email": "jane@example.com"
+    }
+  },
+  "past_location": {
+    "location_001": {
+      "user_id": "user_001",
+      "location": "Kandy",
+      "duration": "3 days"
+    },
+    "location_002": {
+      "user_id": "user_002",
+      "location": "Colombo",
+      "duration": "2 days"
+    }
+  },
+  "past_activity": {
+    "activity_001": {
+      "user_id": "user_001",
+      "activity": "Hiking",
+      "duration": "5 hours"
+    },
+    "activity_002": {
+      "user_id": "user_002",
+      "activity": "Swimming",
+      "duration": "2 hours"
+    }
+  }
+}
